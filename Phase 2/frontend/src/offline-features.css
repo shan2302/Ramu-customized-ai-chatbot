@@ -1,0 +1,263 @@
+.markdown-body {
+  white-space: normal;
+}
+
+.markdown-body > *:first-child {
+  margin-top: 0;
+}
+
+.markdown-body > *:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-body p,
+.markdown-body ul,
+.markdown-body ol,
+.markdown-body h3 {
+  margin: 0 0 8px;
+}
+
+.markdown-body ul,
+.markdown-body ol {
+  padding-left: 20px;
+}
+
+.markdown-body code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(148, 163, 184, 0.18);
+  font-size: 0.92em;
+}
+
+.message-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 8px 2px 0;
+}
+
+.message-actions button {
+  border: 1px solid #d8e0e8;
+  border-radius: 7px;
+  background: #fff;
+  color: #526174;
+  padding: 5px 9px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.saved-page {
+  width: min(870px, 100%);
+  margin: 0 auto;
+  padding: 30px clamp(18px, 4vw, 42px);
+  flex: 1;
+}
+
+.saved-answer {
+  margin-bottom: 12px;
+  padding: 16px;
+  border: 1px solid #e1e7ee;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.saved-answer p {
+  margin: 0 0 8px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.saved-answer small {
+  display: block;
+  margin-bottom: 10px;
+  color: #738196;
+  font-size: 11px;
+}
+
+.file-library-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.file-library-header p {
+  margin: 5px 0 0;
+  color: #738196;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.file-search {
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 11px 13px;
+  border: 1px solid #d8e0e8;
+  border-radius: 9px;
+  background: #fff;
+  color: #1e293b;
+  font: inherit;
+}
+
+.study-file-item p {
+  margin: 10px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.flashcard-form {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid #e1e7ee;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.flashcard-form label {
+  display: grid;
+  gap: 6px;
+  color: #526174;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.flashcard-form textarea {
+  min-height: 62px;
+  padding: 9px;
+  border: 1px solid #d8e0e8;
+  border-radius: 8px;
+  color: #1e293b;
+  font: inherit;
+  resize: vertical;
+}
+
+.flashcard-form .new-chat {
+  justify-self: start;
+}
+
+.flashcard-review {
+  padding: 20px;
+  border: 1px solid #d1e9df;
+  border-radius: 14px;
+  background: #e9f5f0;
+}
+
+.flashcard-face {
+  display: grid;
+  min-height: 170px;
+  margin-top: 12px;
+  padding: 22px;
+  place-items: center;
+  border: 1px solid #d1e9df;
+  border-radius: 12px;
+  background: #fff;
+  color: #1e293b;
+  font-size: 17px;
+  line-height: 1.6;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.flashcard-review .message-actions {
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.flashcard-list-title {
+  margin: 22px 0 12px;
+  font-size: 16px;
+}
+
+html[data-theme='dark'],
+html[data-theme='dark'] body {
+  color-scheme: dark;
+  color: #e5e7eb;
+  background: #0e1725;
+}
+
+html[data-theme='dark'] .shell,
+html[data-theme='dark'] .main-panel {
+  background: #0e1725;
+}
+
+html[data-theme='dark'] .topbar,
+html[data-theme='dark'] .bubble,
+html[data-theme='dark'] .composer,
+html[data-theme='dark'] .saved-answer,
+html[data-theme='dark'] .file-search,
+html[data-theme='dark'] .flashcard-form {
+  color: #e5e7eb;
+  background: #172335;
+  border-color: #34445a;
+}
+
+html[data-theme='dark'] .topbar h1,
+html[data-theme='dark'] .saved-answer p,
+html[data-theme='dark'] .flashcard-list-title {
+  color: #e5e7eb;
+}
+
+html[data-theme='dark'] .new-chat,
+html[data-theme='dark'] .message-actions button {
+  color: #e5e7eb;
+  background: #1c2a3e;
+  border-color: #41516a;
+}
+
+html[data-theme='dark'] .welcome-card {
+  background: #173128;
+  border-color: #28513f;
+}
+
+html[data-theme='dark'] .welcome-card p,
+html[data-theme='dark'] .file-library-header p,
+html[data-theme='dark'] .why-panel,
+html[data-theme='dark'] .saved-answer small,
+html[data-theme='dark'] .flashcard-form label {
+  color: #b6c4d2;
+}
+
+html[data-theme='dark'] .composer textarea {
+  color: #e5e7eb;
+  background: transparent;
+}
+
+html[data-theme='dark'] .composer textarea::placeholder {
+  color: #9aa8b8;
+}
+
+html[data-theme='dark'] .message-meta,
+html[data-theme='dark'] .composer-hint {
+  color: #aab8c6;
+}
+
+html[data-theme='dark'] .file-search {
+  color: #e5e7eb;
+}
+
+html[data-theme='dark'] .flashcard-form textarea,
+html[data-theme='dark'] .flashcard-face {
+  color: #e5e7eb;
+  background: #1c2a3e;
+  border-color: #41516a;
+}
+
+html[data-theme='dark'] .flashcard-review {
+  background: #173128;
+  border-color: #28513f;
+}
+
+@media (max-width: 700px) {
+  .saved-page {
+    padding-top: 20px;
+  }
+
+  .file-library-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

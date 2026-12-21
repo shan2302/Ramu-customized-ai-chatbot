@@ -1,0 +1,8 @@
+fastapi>=0.115,<0.120
+uvicorn[standard]>=0.30,<1
+openai>=1.50,<3
+python-dotenv>=1,<2
+pytest>=8,<9
+httpx>=0.27,<0.28
+yt-dlp>=2024.1,<2027
+yt-dlp>=2024.10.22,<2027

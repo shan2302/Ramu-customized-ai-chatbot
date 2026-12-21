@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+**/data/*.db
+**/data/*.sqlite
+*.sqlite3
+node_modules/
+dist/
+coverage/
+.idea/
+.DS_Store
