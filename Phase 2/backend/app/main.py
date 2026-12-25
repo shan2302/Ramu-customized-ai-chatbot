@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from .inference import backward_chain, forward_chain
+from .inference import backward_chain, forward_chain, resolution
 from .intents import recognize_intent
 from .knowledge_base import FACTS, RULES
 
@@ -26,7 +26,7 @@ sessions = {}
 class ChatRequest(BaseModel):
     session_id: str | None = None
     message: str = Field(min_length=1, max_length=2000)
-    strategy: Literal["forward", "backward"] = "backward"
+    strategy: Literal["forward", "backward", "resolution"] = "backward"
 
 
 @app.get("/api/health")
@@ -47,6 +47,8 @@ def chat(body: ChatRequest):
             result = backward_chain(message, FACTS, RULES, dialogue_state=state)
         elif body.strategy == "forward":
             result = forward_chain(FACTS, RULES, query=goal, dialogue_state=state)
+        elif body.strategy == "resolution":
+            result = resolution(goal, FACTS, RULES, dialogue_state=state)
         else:
             result = backward_chain(goal, FACTS, RULES, dialogue_state=state)
     except NotImplementedError:

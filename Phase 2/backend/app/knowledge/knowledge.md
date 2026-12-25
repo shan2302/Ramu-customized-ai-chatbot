@@ -85,11 +85,33 @@
 **Simple explanation:** Big O notation describes an upper-bound growth rate, such as O(1), O(log n), O(n), O(n log n), or O(n²); it does not directly state elapsed seconds.
 **Example:** Binary search on a sorted array takes O(log n) comparisons, while scanning each item takes O(n).
 
-## A* search algorithm (A-star)
+## A\* search algorithm (A-star)
 **Definition:** A* is an informed graph-search algorithm that chooses which path to explore using `f(n) = g(n) + h(n)`. Here `g(n)` is the cost already paid from the start to node `n`, and `h(n)` estimates the remaining cost from `n` to the goal.
 **Simple explanation:** A* balances progress so far with a guess of what remains. It repeatedly expands the reachable node with the lowest `f` value, updates its neighbors, and stops when the goal is selected. With a suitable admissible heuristic (one that never overestimates the true remaining cost), it finds a least-cost path under the standard graph-search assumptions.
 **Example:** Suppose the route through A costs 6 in total, while the route through B costs 5. If their estimates correctly indicate those totals, A* explores the lower estimated total first and returns the cheaper route. In the 5th-semester syllabus, informed search and heuristic functions are covered in `BCS515B` (Artificial Intelligence, Module 3).
-**Diagram request:** Show a small labelled graph, and explain `g`, `h`, and `f` beside it. Use a plain-text diagram in a fenced code block because the chat does not render Mermaid diagrams.
+
+```
+          Start (S)                    Goal (G)
+             |                           ^
+             | g=1  h=5  f=6             |
+             v                           |
+           [ A ] ----- h=2 --------> [ B ]
+           g=3   f=8   h=3   f=8
+             |                         |
+             | g=1 h=4 f=8             | g=1 h=0 f=7
+             v                         v
+           [ C ] ------------------> [ G ]
+           g=4   f=8   h=0   f=8
+
+f(n) = g(n) + h(n)
+g(n): cost already paid from Start to node n
+h(n): estimated remaining cost from n to Goal
+f(n): total estimated cost of the cheapest path through n
+
+A* repeatedly expands the reachable node with the lowest f value.
+With an admissible heuristic (never overestimates true cost),
+A* returns a least-cost path to the goal.
+```
 
 ## Data structures and abstract data types
 **Definition:** A data structure organizes data to support particular operations. An abstract data type specifies the operations and behavior without requiring one implementation.
@@ -125,6 +147,11 @@
 **Definition:** Web applications combine client-side interfaces with server-side logic and data services. A REST-style API commonly exposes resources through HTTP methods and URLs.
 **Simple explanation:** HTML structures a page, CSS styles it, and JavaScript adds interactive behavior. A frontend can call a backend endpoint, which validates input and returns a response such as JSON.
 **Example:** A study app can send a POST request with a question and receive a JSON response containing the tutor's answer.
+
+## Web programming fundamentals (BCSL504)
+**Definition:** The fifth-semester Web Technology Lab applies HTML5, CSS, JavaScript, AJAX, jQuery, and PHP to build web pages and small web applications.
+**Simple explanation:** HTML structures a page, CSS styles it, and JavaScript adds browser behavior; AJAX exchanges data without a full page reload, while PHP handles server-side tasks.
+**Example:** BCSL504 experiments include semantic HTML pages, forms, a JavaScript calculator, JSON/CSV conversions, PHP exercises, jQuery animations, and AJAX requests.
 
 ## Software engineering and the software lifecycle
 **Definition:** Software engineering applies systematic methods to specify, design, build, test, deploy, and maintain software.
@@ -355,3 +382,53 @@
 **Definition:** The leaky bucket algorithm shapes bursty network traffic into a steady output rate using a fixed-capacity buffer (dropping packets when the bucket overflows). RSA is a public-key cryptographic algorithm whose security relies on the difficulty of factoring the product of two large primes, using a public key `(e, n)` for encryption and a private key `(d, n)` for decryption.
 **Simple explanation:** Leaky bucket smooths uneven packet bursts into a constant flow, while RSA encrypts messages with a recipient's public key so only the matching private key can decrypt them.
 **Example:** In BCS502 (Computer Networks), Experiment 9 implements RSA encryption/decryption and Experiment 10 implements leaky bucket congestion control.
+
+## Breadth-first search (BFS) and depth-first search (DFS) (BCS515B)
+**Definition:** Breadth-first search (BFS) explores all nodes at the present depth level before moving on to nodes at the next depth level; depth-first search (DFS) explores as far as possible along each branch before backtracking. Both are uninformed search strategies that do not use domain heuristics. BFS and DFS are acronyms commonly used in exam questions.
+**Simple explanation:** BFS expands level by level from the root, guaranteeing shortest-path optimality in unweighted graphs; DFS goes deep along each path, useful for exhaustive exploration and pathfinding in implicit state spaces. Both are foundational for understanding state-space search, graph connectivity, and are covered in BCS515B (Artificial Intelligence), Module 2.
+**Example:** In BCS515B Modules 2–5, students cover BFS, DFS, and their applications to grid navigation, Wumpus World, and planning graphs.
+
+## Greedy best-first search and uniform-cost search (BCS515B)
+**Definition:** Greedy best-first search expands the node with the lowest heuristic estimate `h(n)` to the goal; uniform-cost search expands the node with the lowest path cost `g(n)` from the start. Both are informed/uninformed search strategies that guide exploration using node evaluation functions. Greedy best-first search is optimal only if the heuristic is admissible; uniform-cost search is optimal for finding least-cost paths in graphs with non-negative edge costs.
+**Simple explanation:** Uniform-cost search finds the cheapest path from start to goal by accumulating edge costs; greedy best-first search uses a heuristic to pick the most promising node first. Both are covered in BCS515B (Artificial Intelligence), Module 2, alongside A* search which combines `f(n) = g(n) + h(n)`.
+**Example:** In BCS515B, students implement uniform-cost and greedy best-first search for grid-based navigation and compare their paths against A*-optimal routes.
+
+## Admissible heuristic and consistency (BCS515B)
+**Definition:** An admissible heuristic `h(n)` never overestimates the true cost to reach the goal; a consistent (monotonic) heuristic satisfies `h(n) ≤ c(n, a, n') + h(n')` for every edge, meaning the estimated cost is no greater than the step cost plus the successor's heuristic. Admissibility ensures A* finds optimal solutions; consistency supports efficient dynamic programming within the search.
+**Simple explanation:** Admissibility means the heuristic is optimistic (never overestimates), which guarantees A* returns the lowest-cost path. Consistency (also called monotonicity) ensures that the heuristic values are coherent across the state space, allowing the search algorithm to prune nodes safely and still maintain optimality.
+**Example:** In BCS515B, common admissible heuristics for grid navigation include Manhattan distance and Euclidean distance; consistency is verified by checking the triangle inequality across each move.
+
+## Markov decision process (BCS602 / BCS515B)
+**Definition:** A Markov decision process (MDP) provides a mathematical framework for modeling decision-making in situations where outcomes are partly random and partly under the control of a decision-maker. An MDP is defined by states, actions, transition probabilities, rewards, and a discount factor, supporting the synthesis of policies that maximize expected cumulative reward.
+**Simple explanation:** MDPs model environments where the next state depends only on the current state and action (Markov property), with probabilistic transitions and numerical rewards; reinforcement learning methods such as Q-learning and SARSA operate within the MDP framework. MDPs are studied in BCS602 (Machine Learning) and BCS515B (Artificial Intelligence).
+**Example:** In BCS602 Modules 5 and BCS515B Module 5, students study MDP solutions via value iteration, policy iteration, and model-free reinforcement learning (Q-learning, SARSA).
+
+## Propositional logic and knowledge-based agents (BCS515B)
+**Definition:** Propositional logic represents knowledge as propositions that are either true or false, combined with connectives (AND, OR, NOT, implication, biconditional). A knowledge-based agent maintains a knowledge base of sentences and uses inference (model checking, theorem proving) to decide what action to take. A sentence is entailed by a knowledge base if it is true in every model where the knowledge base is true.
+**Simple explanation:** The agent stores facts as true/false statements and derives new conclusions by checking whether the conclusion holds in all possible worlds consistent with the known facts.
+**Example:** In BCS515B Module 3, students study Wumpus World reasoning with propositional logic, including the breeze/pit and stench/wumpus sensor relationships.
+
+## First-order logic: syntax, semantics, and inference (BCS515B)
+**Definition:** First-order logic (FOL) extends propositional logic with objects, functions, predicates, variables, and quantifiers (universal `∀` and existential `∃`). Inference in FOL uses unification (finding substitutions that make expressions identical), forward chaining (data-driven), backward chaining (goal-driven), and resolution (proof by refutation in conjunctive normal form).
+**Simple explanation:** FOL lets you talk about objects and relationships (e.g., `prepared(Shantanu, AI)`), bind variables, and mechanically prove whether a query follows from known facts and rules.
+**Example:** Unification binds `?x` to `Shantanu`; forward chaining fires rules whose premises match known facts; backward chaining works top-down from the query; resolution proves entailment by contradiction.
+
+## Classical planning and state-space search (BCS515B)
+**Definition:** Classical planning defines a planning problem by an initial state, a goal state, and a set of actions with preconditions and effects. Planning as state-space search searches forward from the initial state or backward from the goal through action sequences; planning graphs provide a relaxed, polynomial-size structure for heuristic estimates and mutual-exclusion reasoning.
+**Simple explanation:** A plan is a sequence of actions that transforms the initial state into a state satisfying the goal, respecting each action's preconditions.
+**Example:** In BCS515B Module 5, students study planning graphs, state-space search, and algorithms such as Graphplan.
+
+## Wumpus World (BCS515B)
+**Definition:** The Wumpus World is a grid-based benchmark environment for knowledge-based agents. The agent perceives stench (adjacent to Wumpus), breeze (adjacent to pit), glitter (gold), bump, and scream, and must use propositional logic to infer safe squares, locate the gold, avoid the Wumpus and pits, and exit the cave.
+**Simple explanation:** The agent combines percepts with logical rules (e.g., a breeze means a neighboring pit) to prove which squares are safe before moving.
+**Example:** Covered in BCS515B Module 3 as the running example for logical agents and propositional reasoning.
+
+## Informed versus uninformed search (BCS515B)
+**Definition:** Uninformed search (BFS, DFS, uniform-cost) explores the state space without domain-specific heuristics. Informed search (greedy best-first, A*) uses a heuristic function `h(n)` to guide expansion toward the goal. A* combines `f(n) = g(n) + h(n)` and, with an admissible heuristic, is both complete and optimal.
+**Simple explanation:** Uninformed search is blind but simple; informed search uses problem knowledge to find solutions faster, often with optimality guarantees when the heuristic never overestimates.
+**Example:** BFS/DFS in Module 2; greedy, UCS, and A* in Module 2 of BCS515B.
+
+## Expert systems and knowledge representation (BCS515B / BAI654D)
+**Definition:** An expert system is an AI program that emulates the decision-making ability of a human expert using a knowledge base (facts and rules) and an inference engine. Knowledge representation encodes domain knowledge so the engine can draw conclusions, often using production rules of the form IF condition THEN action.
+**Simple explanation:** Facts state what is true; rules state what to conclude when conditions hold; the inference engine chains rules to answer queries and explain its reasoning.
+**Example:** Ramu Phase 2 itself is a small expert system: verified syllabus facts plus first-order rules, answered by forward or backward chaining.

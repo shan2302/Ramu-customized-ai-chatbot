@@ -403,7 +403,7 @@ async def study_tool(body: StudyToolRequest):
             }
             alternatives = [name for name in ("groq", "gemini", "huggingface") if configured[name] and name != question_provider]
             answer_providers = ([question_provider] + alternatives) if alternatives else [question_provider]
-            group_size = max(1, (len(questions) + 1) // 2)
+            group_size = min(5, len(questions))
             for start in range(0, len(questions), group_size):
                 group = questions[start:start + group_size]
                 answer_instruction = exam_answer_instruction(body, [item["question"] for item in group])

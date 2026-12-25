@@ -1043,7 +1043,10 @@ def _answer_natural_language(
         query_tokens = _extract_tokens(query, _STOP_WORDS)
         extra_topic_tokens = query_tokens - synonym_tokens
         asks_how_works = bool(re.search(r"\bhow (?:does|do|it)\b|\bhow\b.*\bworks?\b", lowered))
-        if extra_topic_tokens or asks_how_works:
+        asks_definition = bool(
+            re.search(r"\b(?:what is|what are|define|explain|describe|meaning of|tell me about)\b", lowered)
+        )
+        if extra_topic_tokens or asks_how_works or asks_definition:
             topic_match = _search_topics_and_concepts(query)
             if topic_match:
                 answer, steps = topic_match
@@ -1133,3 +1136,186 @@ def backward_chain(
         return _run_symbolic_goal(symbolic_goal, facts, rules, "backward")
 
     return _answer_natural_language(query, "backward", facts, rules, dialogue_state=dialogue_state)
+
+
+# ---------------------------------------------------------------------------
+# Resolution by refutation (resolution strategy)
+# ---------------------------------------------------------------------------
+# A clause is a tuple of literals. A literal is (sign, predicate, *args) where
+# sign is +1 (positive) or -1 (negative). A fact becomes a unit positive clause.
+# A rule head :- body becomes clause [(+1, head), (-1, body1), (-1, body2), ...].
+# Resolution derives the empty clause from a negated goal to prove entailment.
+
+
+def _lit_sign(lit):
+    return lit[0]
+
+
+def _lit_pred(lit):
+    return lit[1]
+
+
+def _lit_args(lit):
+    return lit[2:]
+
+
+def _flip(lit):
+    return (-lit[0], lit[1], *lit[2:])
+
+
+def _apply_subs_lit(lit, subs):
+    return (lit[0], lit[1], *apply_substitutions(lit[2:], subs))
+
+
+def _standardize_clause(clause, counter):
+    """Rename variables in a clause apart so clauses don't share variables."""
+    counter[0] += 1
+    suffix = f"_{counter[0]}"
+
+    def rename(term):
+        if is_variable(term):
+            return f"{term}{suffix}"
+        if isinstance(term, tuple):
+            return tuple(rename(item) for item in term)
+        return term
+
+    return tuple(
+        (sign, pred, *[rename(arg) for arg in args])
+        for (sign, pred, *args) in clause
+    )
+
+
+def _resolve_pair(c1, c2, counter):
+    """Return all resolvents of two clauses (variables standardized apart)."""
+    c1 = _standardize_clause(c1, counter)
+    c2 = _standardize_clause(c2, counter)
+    resolvents = []
+    for i, l1 in enumerate(c1):
+        for j, l2 in enumerate(c2):
+            if _lit_sign(l1) == _lit_sign(l2):
+                continue
+            if _lit_pred(l1) != _lit_pred(l2):
+                continue
+            subs = unify(_lit_args(l1), _lit_args(l2))
+            if subs is None:
+                continue
+            resolvent = []
+            for k, lit in enumerate(c1):
+                if k == i:
+                    continue
+                resolvent.append(_apply_subs_lit(lit, subs))
+            for k, lit in enumerate(c2):
+                if k == j:
+                    continue
+                resolvent.append(_apply_subs_lit(lit, subs))
+            resolvents.append(tuple(resolvent))
+    return resolvents
+
+
+def resolution_chain(goal, facts, rules, max_iterations=80, max_clauses=600):
+    """Resolution-by-refutation prover for a positive goal tuple.
+
+    Returns a dict compatible with the other chaining strategies:
+    {status, answer, follow_up, explanation}.
+    """
+    counter = [0]
+    clauses = set()
+    all_clauses = []
+    provenance = {}
+
+    def add(clause, source, parents):
+        key = frozenset(clause)
+        if key in clauses:
+            return None
+        clauses.add(key)
+        all_clauses.append(clause)
+        provenance[key] = (source, parents)
+        return clause
+
+    # Facts -> unit positive clauses
+    for fact in facts:
+        add(((1, fact[0], *fact[1:]),), 'fact', ())
+    # Rules -> clauses: head positive, body literals negative
+    for rule in rules:
+        std = _standardize_rule(rule, counter)
+        head = (1, std.head[0], *std.head[1:])
+        body = [(-1, b[0], *b[1:]) for b in std.body]
+        add((head, *body), rule.name or f"{std.head} :- {std.body}", ())
+    # Negated goal -> unit negative clause (proof by contradiction)
+    neg_goal = ((-1, goal[0], *goal[1:]),)
+    add(neg_goal, 'negated_goal', ())
+
+    proven = False
+    derivation = []
+    qi = 0
+    iterations = 0
+    while qi < len(all_clauses) and not proven and iterations < max_iterations:
+        iterations += 1
+        c1 = all_clauses[qi]
+        qi += 1
+        targets = list(all_clauses)
+        for c2 in targets:
+            if c2 == c1:
+                continue
+            for res in _resolve_pair(c1, c2, counter):
+                if len(res) == 0:
+                    proven = True
+                    derivation.append((res, 'resolution', (c1, c2)))
+                    break
+                added = add(res, 'resolution', (c1, c2))
+                if added is not None:
+                    derivation.append((res, 'resolution', (c1, c2)))
+            if proven:
+                break
+        if len(clauses) > max_clauses:
+            break
+
+    if proven:
+        answer = f"YES — proved {goal} by resolution (refutation) over the verified local knowledge base."
+        status = "proved"
+    else:
+        answer = (
+            f"No refutation was found for {goal} by resolution over the verified local knowledge base. "
+            "Absence of proof does not establish that the statement is false."
+        )
+        status = "not_proved"
+
+    explanation = []
+    for res, source, parents in derivation[:24]:
+        explanation.append({
+            "type": "rule",
+            "rule": source,
+            "conclusion": _summarize_clause(res) if res else ("EMPTY_CLAUSE",),
+            "parents": [_summarize_clause(p) for p in parents],
+        })
+    return {
+        "status": status,
+        "answer": answer,
+        "follow_up": None,
+        "explanation": explanation,
+    }
+
+
+def _summarize_clause(clause):
+    parts = []
+    for sign, pred, *args in clause:
+        prefix = "" if sign == 1 else "NOT "
+        parts.append(f"{prefix}{pred}({', '.join(map(str, args))})")
+    return " ∨ ".join(parts) if parts else "[]"
+
+
+def resolution(
+    query: str | tuple,
+    facts: list[tuple],
+    rules: list[Rule],
+    dialogue_state: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Resolution-by-refutation over verified facts and first-order rules."""
+    if isinstance(query, tuple):
+        return resolution_chain(query, facts, rules)
+
+    symbolic_goal = parse_symbolic_query(query)
+    if symbolic_goal is not None:
+        return resolution_chain(symbolic_goal, facts, rules)
+
+    return _answer_natural_language(query, "resolution", facts, rules, dialogue_state=dialogue_state)

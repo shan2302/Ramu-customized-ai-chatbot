@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 from app.inference import backward_chain, forward_chain, unify
 from app.intents import recognize_intent
-from app.knowledge_base import COURSES_BY_CODE, FACTS, RULES
+from app.knowledge_base import CONCEPTS, COURSES_BY_CODE, FACTS, RULES
 from app.main import app
 
 
@@ -57,6 +57,40 @@ class Phase2InferenceTests(unittest.TestCase):
             data = res.json()
             self.assertEqual(data["status"], "proved")
             self.assertIn(code, data["answer"])
+
+    def test_all_concept_definitions_are_retrievable(self):
+        client = TestClient(app)
+        for concept in CONCEPTS:
+            topic = concept["topic"].replace(r"\*", "*").rsplit(" (", 1)[0]
+            response = client.post(
+                "/api/chat",
+                json={"message": f"What is {topic}?", "strategy": "backward"},
+            )
+            self.assertEqual(response.status_code, 200)
+            result = response.json()
+            self.assertEqual(result["status"], "proved", topic)
+            self.assertIn(concept["definition"], result["answer"], topic)
+
+    def test_every_syllabus_module_and_experiment_is_retrievable(self):
+        client = TestClient(app)
+        for code, course in COURSES_BY_CODE.items():
+            sections = [
+                ("Module", number)
+                for number, _, _ in course["modules"]
+            ] + [
+                ("Experiment", number)
+                for number, _, _ in course["experiments"]
+            ]
+            for section, number in sections:
+                question = f"What is {section} {number} of {code}?"
+                response = client.post(
+                    "/api/chat",
+                    json={"message": question, "strategy": "backward"},
+                )
+                self.assertEqual(response.status_code, 200)
+                result = response.json()
+                self.assertEqual(result["status"], "proved", question)
+                self.assertIn(code, result["answer"], question)
 
     def test_api_semester_questions_forward_and_backward_and_why(self):
         client = TestClient(app)

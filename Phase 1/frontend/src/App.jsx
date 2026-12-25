@@ -375,7 +375,7 @@ export default function App() {
     }
   }, [loadSessions, loadSaved, loadProgress, loadKnowledge])
 
-  useEffect(() => conversationEnd.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), [messages, busy])
+  useEffect(() => { conversationEnd.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [messages, busy])
 
   async function selectSession(id) {
     setError('')

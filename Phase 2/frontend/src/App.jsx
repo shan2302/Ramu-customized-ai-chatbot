@@ -8,6 +8,22 @@ const DEFAULT_MESSAGE = {
   text: 'Hi, I’m Ramu (Offline Mode). Ask any 5th or 6th semester syllabus question (e.g. "What subjects are in 5th semester?" or "What is in Module 3 of BCS502?") or a symbolic query such as `prepared(Shantanu, AI)` — I answer completely offline using verified local facts and rules.',
 }
 
+const SUGGESTIONS = [
+  'What is A* search?',
+  'What is BFS?',
+  'What is forward chaining?',
+  'What is backward chaining?',
+  'What is resolution?',
+  'What is TCP and UDP?',
+  'What is a Turing machine?',
+  'What is Docker and Kubernetes?',
+  'How do Android intents work?',
+  'What are the experiments in BCSL504?',
+  'What subjects are in 5th semester?',
+  'What is in Module 3 of BCS502?',
+  'Compare 5th and 6th semester',
+]
+
 function readList(key) {
   const value = localStorage.getItem(key)
   return value ? JSON.parse(value) : []
@@ -49,6 +65,38 @@ function shuffled(items) {
     result[swapIndex] = current
   }
   return result
+}
+
+const INTENT_COLORS = {
+  definition: '#1d4ed8',
+  syllabus_list: '#166534',
+  module_query: '#7c3aed',
+  experiment_query: '#b45309',
+  comparison: '#be185d',
+  rule_question: '#0f766e',
+  objectives_outcomes: '#4338ca',
+  fact_question: '#0f172a',
+  why: '#0f766e',
+  unknown: '#64748b',
+}
+
+const STATUS_COLORS = {
+  proved: '#166534',
+  not_proved: '#b91c1c',
+  follow_up: '#b45309',
+  starter: '#64748b',
+  unknown: '#64748b',
+}
+
+function statusLabel(status) {
+  const labels = {
+    proved: 'Verified',
+    not_proved: 'Not verified',
+    follow_up: 'More info needed',
+    starter: 'Starter engine',
+    unknown: 'Unknown',
+  }
+  return labels[status] || status
 }
 
 export default function App() {
@@ -159,8 +207,7 @@ export default function App() {
   function reset() {
     setSessionId(null)
     setError('')
-    const next = [{ role: 'assistant', text: 'New conversation started. Ask a symbolic question from the local study domain.' }]
-    setMessages(next)
+    setMessages([DEFAULT_MESSAGE])
     setPage('chat')
   }
 
@@ -181,10 +228,7 @@ export default function App() {
     setConversations(current => current.filter(item => item.id !== conversationId))
     if (sessionId === conversationId) {
       setSessionId(null)
-      setMessages([{
-        role: 'assistant',
-        text: 'New conversation started. Ask a symbolic question from the local study domain.',
-      }])
+      setMessages([DEFAULT_MESSAGE])
     }
   }
 
@@ -325,19 +369,33 @@ export default function App() {
     }
   }).filter(Boolean)
 
+  const markdownComponents = {
+    h2: ({ children }) => <h2>{children}</h2>,
+    h3: ({ children }) => <h3>{children}</h3>,
+    h4: ({ children }) => <h4>{children}</h4>,
+    pre: ({ children }) => <pre>{children}</pre>,
+    table: ({ children }) => <div className="markdown-table-wrap"><table>{children}</table></div>,
+  }
+
   return (
     <main className="shell">
       <aside className="sidebar">
-        <div className="brand-mark">R</div>
-        <div className="brand-name">Ramu</div>
-        <div className="brand-caption">OFFLINE STUDY CHATBOT</div>
+        <div className="brand-lockup">
+          <div className="brand-mark">R</div>
+          <div className="brand-copy">
+            <div className="brand-name">Ramu</div>
+            <div className="brand-caption">OFFLINE STUDY CHATBOT</div>
+          </div>
+        </div>
         <div className="side-rule" />
-        <div className="side-label">WORKSPACE</div>
-        <button className={`side-link ${page === 'chat' ? 'active' : ''}`} type="button" onClick={() => setPage('chat')}><span>◌</span> Chat</button>
-        <button className={`side-link ${page === 'history' ? 'active' : ''}`} type="button" onClick={() => setPage('history')}><span>◷</span> Chat history ({conversations.length})</button>
-        <button className={`side-link ${page === 'saved' ? 'active' : ''}`} type="button" onClick={() => setPage('saved')}><span>☆</span> Saved answers ({savedAnswers.length})</button>
-        <button className={`side-link ${page === 'flashcards' ? 'active' : ''}`} type="button" onClick={() => setPage('flashcards')}><span>▣</span> Flashcards ({flashcards.length})</button>
-        <button className={`side-link ${page === 'files' ? 'active' : ''}`} type="button" onClick={() => setPage('files')}><span>▱</span> Study files ({studyFiles.length})</button>
+        <nav className="side-nav" aria-label="Workspace">
+          <div className="side-label">WORKSPACE</div>
+          <button className={`side-link ${page === 'chat' ? 'active' : ''}`} aria-current={page === 'chat' ? 'page' : undefined} type="button" onClick={() => setPage('chat')}>Chat</button>
+          <button className={`side-link ${page === 'history' ? 'active' : ''}`} aria-current={page === 'history' ? 'page' : undefined} type="button" onClick={() => setPage('history')}><span>◷</span> Chat history ({conversations.length})</button>
+          <button className={`side-link ${page === 'saved' ? 'active' : ''}`} aria-current={page === 'saved' ? 'page' : undefined} type="button" onClick={() => setPage('saved')}><span>☆</span> Saved answers ({savedAnswers.length})</button>
+          <button className={`side-link ${page === 'flashcards' ? 'active' : ''}`} aria-current={page === 'flashcards' ? 'page' : undefined} type="button" onClick={() => setPage('flashcards')}><span>▣</span> Flashcards ({flashcards.length})</button>
+          <button className={`side-link ${page === 'files' ? 'active' : ''}`} aria-current={page === 'files' ? 'page' : undefined} type="button" onClick={() => setPage('files')}><span>▱</span> Study files ({studyFiles.length})</button>
+        </nav>
         <div className="sidebar-note">Answers come from a local knowledge base and rules.</div>
         <div className="sidebar-foot"><span className="status-dot" /> No AI API connection</div>
       </aside>
@@ -345,50 +403,85 @@ export default function App() {
       <section className="main-panel">
         <header className="topbar">
           <div><div className="eyebrow">PHASE 2 · KNOWLEDGE-BASED AGENT</div><h1>{page === 'chat' ? 'Study chat' : page === 'saved' ? 'Saved answers' : page === 'history' ? 'Chat history' : page === 'flashcards' ? 'Flashcards' : 'Study files'}</h1></div>
-          <div>
-            <button type="button" className="new-chat" style={{ marginRight: '8px' }} onClick={() => setStrategy(current => current === 'backward' ? 'forward' : 'backward')}>Mode: {strategy} chaining</button>
-            <button type="button" className="new-chat" style={{ marginRight: '8px' }} onClick={() => setTheme(current => current === 'light' ? 'dark' : 'light')}>{theme === 'light' ? 'Dark theme' : 'Light theme'}</button>
-            {page === 'chat' && <button type="button" className="new-chat" style={{ marginRight: '8px' }} onClick={downloadConversation}>Export chat</button>}
+          <div className="topbar-actions">
+            {page === 'chat' && <label className="strategy-picker" htmlFor="reasoning-strategy">
+              <span>Reasoning</span>
+              <select id="reasoning-strategy" value={strategy} onChange={event => setStrategy(event.target.value)}>
+                <option value="backward">Backward chaining</option>
+                <option value="forward">Forward chaining</option>
+                <option value="resolution">Resolution</option>
+              </select>
+            </label>}
+            <button type="button" className="new-chat" onClick={() => setTheme(current => current === 'light' ? 'dark' : 'light')}>{theme === 'light' ? 'Dark theme' : 'Light theme'}</button>
+            {page === 'chat' && <button type="button" className="new-chat" onClick={downloadConversation}>Export chat</button>}
             <button type="button" className="new-chat" onClick={reset}>＋ <span>New chat</span></button>
           </div>
         </header>
-        {page === 'chat' ? <div className="chat-area">
-          <div className="welcome-card">
-            <div className="welcome-icon">✦</div>
-            <div><strong>Offline answers with proof</strong><p>Ask 5th/6th semester syllabus questions, CS concepts, or symbolic <code>predicate(argument)</code> queries. All answers come from verified local facts and rules with zero internet required.</p></div>
+        {page === 'chat' ? (
+          <div className="chat-area">
+            <div className="welcome-card">
+              <div className="welcome-icon">✦</div>
+              <div>
+                <strong>Offline answers with proof</strong>
+                <p>Ask 5th/6th semester syllabus questions, CS concepts, or symbolic <code>predicate(argument)</code> queries. All answers come from verified local facts and rules with zero internet required.</p>
+              </div>
+            </div>
+            <div className="suggestion-chips">
+              {SUGGESTIONS.map(suggestion => (
+                <button type="button" className="suggestion-chip" key={suggestion} onClick={() => setInput(suggestion)}>{suggestion}</button>
+              ))}
+            </div>
+            <div className="messages" aria-live="polite">
+              {messages.map((item, index) => {
+                const isUser = item.role === 'user'
+                const showActions = isUser === false && index > 0 && item.status !== 'starter'
+                const statusColor = STATUS_COLORS[item.status] || STATUS_COLORS.unknown
+                const intentColor = INTENT_COLORS[item.intent] || '#64748b'
+                return (
+                  <article className={`message-row ${isUser ? 'you' : 'assistant'}`} key={`${index}-${item.text}`}>
+                    <div className="msg-avatar">{isUser ? 'You' : 'R'}</div>
+                    <div className="message-content">
+                      <div className="message-meta">
+                        {isUser ? 'You' : 'Ramu'}
+                        {isUser === false && item.intent && <span className="intent-chip" style={{ background: `rgba(${hexToRgb(intentColor)}, 0.12)`, color: intentColor }}>{item.intent.replaceAll('_', ' ')}</span>}
+                        {isUser === false && <span className="status-badge" style={{ background: `rgba(${hexToRgb(statusColor)}, 0.12)`, color: statusColor }}>{statusLabel(item.status)}</span>}
+                      </div>
+                      <div className={`msg-bubble ${item.status === 'starter' ? 'starter' : ''}`}>
+                        {isUser
+                          ? item.text
+                          : <div className="markdown-body"><ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>{item.text}</ReactMarkdown></div>}
+                      </div>
+                      {isUser === false && item.explanation?.length > 0 && (
+                        <details className="why-panel" open={false}>
+                          <summary>Why this answer?</summary>
+                          <ol>{item.explanation.map((step, i) => (
+                            <li key={i}>
+                              {step.type === 'rule'
+                                ? <span><strong>Rule: </strong>{step.rule}<br /><strong>Conclusion: </strong>{JSON.stringify(step.conclusion)}</span>
+                                : <span><strong>Fact: </strong>{JSON.stringify(step.statement)}</span>}
+                            </li>
+                          ))}</ol>
+                        </details>
+                      )}
+                      {showActions && <div className="message-actions">
+                        <button type="button" onClick={() => copyAnswer(item.text)}>Copy</button>
+                        <button type="button" onClick={() => saveAnswer(item)}>Save</button>
+                        <button type="button" className={item.rating === 1 ? 'rating-on' : 'rating-off'} aria-label="Mark answer helpful" aria-pressed={item.rating === 1} onClick={() => rateAnswer(index, 1)}>Helpful</button>
+                        <button type="button" className={item.rating === -1 ? 'rating-on' : 'rating-off'} aria-label="Mark answer not helpful" aria-pressed={item.rating === -1} onClick={() => rateAnswer(index, -1)}>Not helpful</button>
+                        {item.explanation?.length > 0 && <><button type="button" onClick={() => downloadProof(item, 'svg')}>Proof SVG</button><button type="button" onClick={() => downloadProof(item, 'png')}>Proof PNG</button></>}
+                      </div>}
+                    </div>
+                  </article>
+                )
+              })}
+              {busy && <div className="typing"><span /><span /><span /> Checking local rules…</div>}
+              {error && <div className="error-message">{error}</div>}
+              <div ref={bottom} />
+            </div>
           </div>
-          <div className="messages" aria-live="polite">
-            {messages.map((item, index) => (
-              <article className={`message-row ${item.role}`} key={`${index}-${item.text}`}>
-                {item.role === 'assistant' && <div className="avatar">R</div>}
-                <div className="message-content">
-                  <div className="message-meta">{item.role === 'assistant' ? 'Ramu' : 'You'}{item.intent && <span className="intent-chip">{item.intent.replaceAll('_', ' ')}</span>}</div>
-                  <div className={`bubble ${item.status === 'starter' ? 'starter' : ''}`}>
-                    {item.role === 'assistant'
-                      ? <div className="markdown-body"><ReactMarkdown remarkPlugins={[remarkGfm]}>{item.text}</ReactMarkdown></div>
-                      : item.text}
-                  </div>
-                  {item.status === 'starter' && <div className="starter-note">Complete the inference functions and knowledge base as a team before treating answers as verified.</div>}
-                  {item.role === 'assistant' && item.explanation?.length > 0 && (
-                    <details className="why-panel"><summary>Why this answer?</summary><ol>{item.explanation.map((step, i) => <li key={i}>{typeof step === 'string' ? step : JSON.stringify(step)}</li>)}</ol></details>
-                  )}
-                  {item.role === 'assistant' && index > 0 && item.status !== 'starter' && <div className="message-actions">
-                    <button type="button" onClick={() => copyAnswer(item.text)}>Copy</button>
-                    <button type="button" onClick={() => saveAnswer(item)}>Save</button>
-                    <button type="button" aria-label="Mark answer helpful" aria-pressed={item.rating === 1} onClick={() => rateAnswer(index, 1)}>Helpful</button>
-                    <button type="button" aria-label="Mark answer not helpful" aria-pressed={item.rating === -1} onClick={() => rateAnswer(index, -1)}>Not helpful</button>
-                    {item.explanation?.length > 0 && <><button type="button" onClick={() => downloadProof(item, 'svg')}>Proof SVG</button><button type="button" onClick={() => downloadProof(item, 'png')}>Proof PNG</button></>}
-                  </div>}
-                </div>
-              </article>
-            ))}
-            {busy && <div className="typing"><span /><span /><span /> Checking local rules…</div>}
-            {error && <div className="error-message">{error}</div>}
-            <div ref={bottom} />
-          </div>
-        </div> : page === 'saved' ? <section className="saved-page">
+        ) : page === 'saved' ? <section className="saved-page">
           {savedAnswers.length ? savedAnswers.map(item => <article className="saved-answer" key={item.id}>
-            <p>{item.text}</p>
+            <div className="markdown-body" style={{ whiteSpace: 'pre-wrap' }}>{item.text}</div>
             <small>Saved {new Date(item.savedAt).toLocaleString()}</small>
             <button type="button" className="new-chat" onClick={() => {
               const next = savedAnswers.filter(saved => saved.id !== item.id)
@@ -454,4 +547,9 @@ export default function App() {
       </section>
     </main>
   )
+}
+
+function hexToRgb(hex) {
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex)
+  return result ? `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}` : '100, 116, 139'
 }

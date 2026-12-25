@@ -450,8 +450,7 @@ def test_exam_tool_requests_missing_questions_again_when_provider_underfills_bat
     payloads = [
         '{"questions":[{"question":"What is FIFO?"},{"question":"Name a FIFO structure."}]}',
         '{"questions":[{"question":"Why use a queue?"}]}',
-        '{"answers":[{"answer":"First in, first out."},{"answer":"A queue."}]}',
-        '{"answers":[{"answer":"To process items in arrival order."}]}',
+        '{"answers":[{"answer":"First in, first out."},{"answer":"A queue."},{"answer":"To process items in arrival order."}]}',
     ]
     def generate(prompt, instruction, *args, **kwargs):
         calls.append(instruction)
@@ -459,7 +458,7 @@ def test_exam_tool_requests_missing_questions_again_when_provider_underfills_bat
     monkeypatch.setattr("app.main.generate", generate)
     response = client.post("/api/study/tools", json={"tool": "exam", "topic": "queues", "count": 3})
     assert response.status_code == 200
-    assert len(calls) == 4 and "Create exactly 1 distinct" in calls[1]
+    assert len(calls) == 3 and "Create exactly 1 distinct" in calls[1]
     assert response.json()["reply"].count("### Question") == 3
 
 def test_diagram_tool_returns_validated_graph_data(client, monkeypatch):
